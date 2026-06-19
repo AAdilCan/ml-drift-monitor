@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift report{% if dataset_drifted %} · DRIFT{% endif %}</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --ink: #1d2733; --muted: #6b7785;
+    --border: #e2e6ea; --none: #3c9d4e; --warn: #d9a514; --alert: #cc3b3b;
+    --ref: #3b6ea5; --cur: #d9822b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 22px; margin: 0; }
+  .generated { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700;
+           font-size: 13px; color: #fff; letter-spacing: .02em; }
+  .badge.none { background: var(--none); }
+  .badge.warn { background: var(--warn); }
+  .badge.alert { background: var(--alert); }
+  .verdict { margin: 18px 0 28px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+           gap: 12px; margin-bottom: 28px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .stat .v { font-size: 20px; font-weight: 700; }
+  .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+       margin: 32px 0 12px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card);
+          border: 1px solid var(--border); border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  th { background: #eef1f4; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .lvl { font-weight: 700; }
+  .lvl.none { color: var(--none); }
+  .lvl.warn { color: var(--warn); }
+  .lvl.alert { color: var(--alert); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+          padding: 16px 18px; margin-bottom: 16px; }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .card-head .name { font-weight: 700; font-size: 16px; }
+  .card-head .type { color: var(--muted); font-size: 13px; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted);
+             margin-bottom: 12px; }
+  .metrics b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .notes { font-size: 12px; color: var(--muted); margin: 8px 0 0; padding-left: 18px; }
+  .plot img { width: 100%; height: auto; border-radius: 6px; }
+  .align li { font-size: 13px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 12px; text-align: center; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend .ref { color: var(--ref); font-weight: 700; }
+  .legend .cur { color: var(--cur); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Data drift report</h1>
+    <div class="generated">generated {{ generated_at }}</div>
+  </header>
+
+  <div class="verdict">
+    {% if dataset_drifted %}
+      <span class="badge alert">DRIFT DETECTED</span>
+    {% else %}
+      <span class="badge none">NO DRIFT</span>
+    {% endif %}
+    <span class="generated">
+      &nbsp;{{ summary.n_drifted }}/{{ summary.n_columns_compared }} columns drifted
+      (share {{ "%.2f"|format(summary.drift_share) }} vs threshold {{ "%.2f"|format(summary.drift_share_threshold) }})
+    </span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">{{ summary.n_reference_rows }}</div><div class="k">reference rows</div></div>
+    <div class="stat"><div class="v">{{ summary.n_current_rows }}</div><div class="k">current rows</div></div>
+    <div class="stat"><div class="v">{{ summary.n_columns_compared }}</div><div class="k">columns compared</div></div>
+    <div class="stat"><div class="v">{{ summary.n_drifted }}</div><div class="k">drifted</div></div>
+    <div class="stat"><div class="v">{{ summary.n_alert }}</div><div class="k">alert</div></div>
+    <div class="stat"><div class="v">{{ summary.n_warn }}</div><div class="k">warn</div></div>
+  </div>
+
+  <h2>Columns</h2>
+  <table>
+    <thead>
+      <tr><th>column</th><th>type</th><th>level</th><th>PSI</th><th>p-value</th><th>key metric</th></tr>
+    </thead>
+    <tbody>
+      {% for col in columns %}
+      <tr>
+        <td>{{ col.column }}</td>
+        <td>{{ col.column_type }}</td>
+        <td class="lvl {{ col.level }}">{{ col.level|upper }}</td>
+        <td class="num">{{ col.psi_display }}</td>
+        <td class="num">{{ col.p_display }}</td>
+        <td class="num">{{ col.extra_display }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if has_alignment_notes %}
+  <h2>Schema alignment</h2>
+  <ul class="align">
+    {% if alignment.reference_only %}<li>missing from current: {{ alignment.reference_only|join(", ") }}</li>{% endif %}
+    {% if alignment.current_only %}<li>new in current (ignored): {{ alignment.current_only|join(", ") }}</li>{% endif %}
+    {% if alignment.dtype_mismatch %}<li>type mismatch (skipped): {{ alignment.dtype_mismatch|join(", ") }}</li>{% endif %}
+  </ul>
+  {% endif %}
+
+  <h2>Distributions</h2>
+  {% for col in columns %}
+  <div class="card">
+    <div class="card-head">
+      <span class="name">{{ col.column }}</span>
+      <span class="type">{{ col.column_type }}</span>
+      <span class="badge {{ col.level }}">{{ col.level|upper }}</span>
+    </div>
+    <div class="metrics">
+      {% for label, value in col.metric_pairs %}<span>{{ label }} <b>{{ value }}</b></span>{% endfor %}
+    </div>
+    <div class="plot"><img alt="distribution overlay for {{ col.column }}" src="{{ col.image_src }}"></div>
+    <div class="legend"><span class="ref">■ reference</span> &nbsp; <span class="cur">■ current</span></div>
+    {% if col.notes %}
+    <ul class="notes">{% for note in col.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <footer>Generated by ml-drift-monitor v{{ version }}</footer>
+</div>
+</body>
+</html>

@@ -22,10 +22,12 @@ from pathlib import Path
 from typing import Optional
 
 import click
+import pandas as pd
 
 from . import __version__
 from .config import DriftThresholds, MonitorConfig, ProfileConfig
 from .detectors import DriftLevel
+from .html import build_html_report
 from .io import DataLoadError, load_dataset
 from .logging_utils import setup_logging
 from .report import DriftReport, build_report
@@ -66,19 +68,36 @@ def _build_config(
         raise click.BadParameter(str(exc)) from exc
 
 
+def _load_frames(
+    reference: Path, current: Path
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Load both datasets, mapping any load failure to exit code 2."""
+    try:
+        return load_dataset(reference), load_dataset(current)
+    except DataLoadError as exc:
+        click.echo(f"error: {exc}", err=True)
+        sys.exit(EXIT_ERROR)
+
+
+def _report_from_frames(
+    reference: pd.DataFrame, current: pd.DataFrame, config: MonitorConfig
+) -> DriftReport:
+    """Build the report, mapping a no-comparable-columns failure to exit code 2."""
+    try:
+        return build_report(reference, current, config)
+    except ValueError as exc:
+        click.echo(f"error: {exc}", err=True)
+        sys.exit(EXIT_ERROR)
+
+
 def _load_report(
     reference: Path,
     current: Path,
     config: MonitorConfig,
 ) -> DriftReport:
     """Load both datasets and build the drift report, mapping failures to exit 2."""
-    try:
-        ref = load_dataset(reference)
-        cur = load_dataset(current)
-        return build_report(ref, cur, config)
-    except (DataLoadError, ValueError) as exc:
-        click.echo(f"error: {exc}", err=True)
-        sys.exit(EXIT_ERROR)
+    ref, cur = _load_frames(reference, current)
+    return _report_from_frames(ref, cur, config)
 
 
 def _print_summary(report: DriftReport) -> None:
@@ -280,6 +299,60 @@ def check(
         _print_summary(rep)
 
     sys.exit(EXIT_DRIFT if rep.dataset_drifted else EXIT_OK)
+
+
+@cli.command()
+@_io_options
+@_threshold_options
+@click.option(
+    "-o",
+    "--output",
+    "output_dir",
+    default="drift_report",
+    show_default=True,
+    type=click.Path(file_okay=False, path_type=Path),
+    help="Directory for report.html, metrics.json and figures/.",
+)
+@click.option(
+    "--no-embed",
+    "embed",
+    flag_value=False,
+    default=True,
+    help="Reference figures/*.png by relative path instead of inlining them.",
+)
+@click.option(
+    "--fail-on-drift",
+    is_flag=True,
+    help="Exit 1 when drift is detected (off by default).",
+)
+def html(
+    reference: Path,
+    current: Path,
+    alpha: float,
+    psi_warn: float,
+    psi_alert: float,
+    drift_share: float,
+    n_bins: int,
+    verbose: bool,
+    output_dir: Path,
+    embed: bool,
+    fail_on_drift: bool,
+) -> None:
+    """Render an HTML report with per-column distribution overlays."""
+    setup_logging(verbose)
+    config = _build_config(alpha, psi_warn, psi_alert, drift_share, n_bins)
+    ref_df, cur_df = _load_frames(reference, current)
+    rep = _report_from_frames(ref_df, cur_df, config)
+
+    paths = build_html_report(rep, ref_df, cur_df, output_dir, config, embed=embed)
+    verdict = "DRIFT DETECTED" if rep.dataset_drifted else "no drift"
+    click.echo(_colour(f"verdict: {verdict}", DriftLevel.ALERT if rep.dataset_drifted else DriftLevel.NONE))
+    click.echo(f"wrote {paths.html}")
+    click.echo(f"wrote {paths.metrics}")
+    click.echo(f"wrote {len(paths.figure_paths)} figures to {paths.figures_dir}")
+
+    if fail_on_drift and rep.dataset_drifted:
+        sys.exit(EXIT_DRIFT)
 
 
 if __name__ == "__main__":

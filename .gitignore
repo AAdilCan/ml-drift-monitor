@@ -24,6 +24,7 @@ data/raw/
 *.parquet
 examples/data/
 reports/*.html
+drift_report/
 
 # OS / editors
 .DS_Store

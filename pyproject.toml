@@ -38,6 +38,9 @@ Repository = "https://github.com/AAdilCan/ml-drift-monitor"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+driftmon = ["templates/*.j2"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
