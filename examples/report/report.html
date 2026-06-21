@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift report · DRIFT</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --ink: #1d2733; --muted: #6b7785;
+    --border: #e2e6ea; --none: #3c9d4e; --warn: #d9a514; --alert: #cc3b3b;
+    --ref: #3b6ea5; --cur: #d9822b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 22px; margin: 0; }
+  .generated { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700;
+           font-size: 13px; color: #fff; letter-spacing: .02em; }
+  .badge.none { background: var(--none); }
+  .badge.warn { background: var(--warn); }
+  .badge.alert { background: var(--alert); }
+  .verdict { margin: 18px 0 28px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+           gap: 12px; margin-bottom: 28px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .stat .v { font-size: 20px; font-weight: 700; }
+  .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+       margin: 32px 0 12px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card);
+          border: 1px solid var(--border); border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  th { background: #eef1f4; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .lvl { font-weight: 700; }
+  .lvl.none { color: var(--none); }
+  .lvl.warn { color: var(--warn); }
+  .lvl.alert { color: var(--alert); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+          padding: 16px 18px; margin-bottom: 16px; }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .card-head .name { font-weight: 700; font-size: 16px; }
+  .card-head .type { color: var(--muted); font-size: 13px; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted);
+             margin-bottom: 12px; }
+  .metrics b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .notes { font-size: 12px; color: var(--muted); margin: 8px 0 0; padding-left: 18px; }
+  .plot img { width: 100%; height: auto; border-radius: 6px; }
+  .align li { font-size: 13px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 12px; text-align: center; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend .ref { color: var(--ref); font-weight: 700; }
+  .legend .cur { color: var(--cur); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Data drift report</h1>
+    <div class="generated">generated 2026-06-21T13:59:27+00:00</div>
+  </header>
+
+  <div class="verdict">
+      <span class="badge alert">DRIFT DETECTED</span>
+    <span class="generated">
+      &nbsp;4/6 columns drifted
+      (share 0.67 vs threshold 0.30)
+    </span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">5000</div><div class="k">reference rows</div></div>
+    <div class="stat"><div class="v">5000</div><div class="k">current rows</div></div>
+    <div class="stat"><div class="v">6</div><div class="k">columns compared</div></div>
+    <div class="stat"><div class="v">4</div><div class="k">drifted</div></div>
+    <div class="stat"><div class="v">4</div><div class="k">alert</div></div>
+    <div class="stat"><div class="v">0</div><div class="k">warn</div></div>
+  </div>
+
+  <h2>Columns</h2>
+  <table>
+    <thead>
+      <tr><th>column</th><th>type</th><th>level</th><th>PSI</th><th>p-value</th><th>key metric</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>age</td>
+        <td>numerical</td>
+        <td class="lvl alert">ALERT</td>
+        <td class="num">0.393</td>
+        <td class="num">9e-145</td>
+        <td class="num">KS 0.256</td>
+      </tr>
+      <tr>
+        <td>device</td>
+        <td>categorical</td>
+        <td class="lvl alert">ALERT</td>
+        <td class="num">1.833</td>
+        <td class="num">1.77e-183</td>
+        <td class="num">JS 0.286</td>
+      </tr>
+      <tr>
+        <td>income</td>
+        <td>numerical</td>
+        <td class="lvl alert">ALERT</td>
+        <td class="num">0.281</td>
+        <td class="num">8.01e-33</td>
+        <td class="num">KS 0.122</td>
+      </tr>
+      <tr>
+        <td>region</td>
+        <td>categorical</td>
+        <td class="lvl alert">ALERT</td>
+        <td class="num">0.262</td>
+        <td class="num">9.15e-134</td>
+        <td class="num">JS 0.214</td>
+      </tr>
+      <tr>
+        <td>credit_score</td>
+        <td>numerical</td>
+        <td class="lvl none">NONE</td>
+        <td class="num">0.003</td>
+        <td class="num">0.851</td>
+        <td class="num">KS 0.012</td>
+      </tr>
+      <tr>
+        <td>num_products</td>
+        <td>categorical</td>
+        <td class="lvl none">NONE</td>
+        <td class="num">0.001</td>
+        <td class="num">0.602</td>
+        <td class="num">JS 0.012</td>
+      </tr>
+    </tbody>
+  </table>
+
+
+  <h2>Distributions</h2>
+  <div class="card">
+    <div class="card-head">
+      <span class="name">age</span>
+      <span class="type">numerical</span>
+      <span class="badge alert">ALERT</span>
+    </div>
+    <div class="metrics">
+<span>PSI <b>0.393</b></span><span>KS <b>0.256</b></span><span>Wasserstein <b>6.941</b></span><span>p-value <b>9e-145</b></span><span>n ref/cur <b>5000/5000</b></span>    </div>
+    <div class="plot"><img alt="distribution overlay for age" src="figures/age.png"></div>
+    <div class="legend"><span class="ref">■ reference</span> &nbsp; <span class="cur">■ current</span></div>
+    <ul class="notes"><li>KS rejects H0 at alpha=0.05</li></ul>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <span class="name">device</span>
+      <span class="type">categorical</span>
+      <span class="badge alert">ALERT</span>
+    </div>
+    <div class="metrics">
+<span>PSI <b>1.833</b></span><span>JS dist <b>0.286</b></span><span>χ² <b>841.606</b></span><span>categories <b>3</b></span><span>p-value <b>1.77e-183</b></span><span>n ref/cur <b>5000/5000</b></span>    </div>
+    <div class="plot"><img alt="distribution overlay for device" src="figures/device.png"></div>
+    <div class="legend"><span class="ref">■ reference</span> &nbsp; <span class="cur">■ current</span></div>
+    <ul class="notes"><li>JS distance 0.286 &gt;= js_warn=0.1</li><li>Chi-square rejects H0 at alpha=0.05</li></ul>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <span class="name">income</span>
+      <span class="type">numerical</span>
+      <span class="badge alert">ALERT</span>
+    </div>
+    <div class="metrics">
+<span>PSI <b>0.281</b></span><span>KS <b>0.122</b></span><span>Wasserstein <b>11901.793</b></span><span>p-value <b>8.01e-33</b></span><span>n ref/cur <b>5000/5000</b></span>    </div>
+    <div class="plot"><img alt="distribution overlay for income" src="figures/income.png"></div>
+    <div class="legend"><span class="ref">■ reference</span> &nbsp; <span class="cur">■ current</span></div>
+    <ul class="notes"><li>KS rejects H0 at alpha=0.05</li></ul>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <span class="name">region</span>
+      <span class="type">categorical</span>
+      <span class="badge alert">ALERT</span>
+    </div>
+    <div class="metrics">
+<span>PSI <b>0.262</b></span><span>JS dist <b>0.214</b></span><span>χ² <b>618.644</b></span><span>categories <b>4</b></span><span>p-value <b>9.15e-134</b></span><span>n ref/cur <b>5000/5000</b></span>    </div>
+    <div class="plot"><img alt="distribution overlay for region" src="figures/region.png"></div>
+    <div class="legend"><span class="ref">■ reference</span> &nbsp; <span class="cur">■ current</span></div>
+    <ul class="notes"><li>JS distance 0.214 &gt;= js_warn=0.1</li><li>Chi-square rejects H0 at alpha=0.05</li></ul>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <span class="name">credit_score</span>
+      <span class="type">numerical</span>
+      <span class="badge none">NONE</span>
+    </div>
+    <div class="metrics">
+<span>PSI <b>0.003</b></span><span>KS <b>0.012</b></span><span>Wasserstein <b>0.973</b></span><span>p-value <b>0.851</b></span><span>n ref/cur <b>5000/5000</b></span>    </div>
+    <div class="plot"><img alt="distribution overlay for credit_score" src="figures/credit_score.png"></div>
+    <div class="legend"><span class="ref">■ reference</span> &nbsp; <span class="cur">■ current</span></div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <span class="name">num_products</span>
+      <span class="type">categorical</span>
+      <span class="badge none">NONE</span>
+    </div>
+    <div class="metrics">
+<span>PSI <b>0.001</b></span><span>JS dist <b>0.012</b></span><span>χ² <b>1.858</b></span><span>categories <b>4</b></span><span>p-value <b>0.602</b></span><span>n ref/cur <b>5000/5000</b></span>    </div>
+    <div class="plot"><img alt="distribution overlay for num_products" src="figures/num_products.png"></div>
+    <div class="legend"><span class="ref">■ reference</span> &nbsp; <span class="cur">■ current</span></div>
+  </div>
+
+  <footer>Generated by ml-drift-monitor v0.1.0</footer>
+</div>
+</body>
+</html>

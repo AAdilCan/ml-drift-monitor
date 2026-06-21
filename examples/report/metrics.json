@@ -1,0 +1,144 @@
+{
+  "generated_at": "2026-06-21T13:59:27+00:00",
+  "dataset_drifted": true,
+  "summary": {
+    "n_reference_rows": 5000,
+    "n_current_rows": 5000,
+    "n_columns_compared": 6,
+    "n_drifted": 4,
+    "n_alert": 4,
+    "n_warn": 0,
+    "drift_share": 0.6666666666666666,
+    "drift_share_threshold": 0.3,
+    "drifted_columns": [
+      "age",
+      "income",
+      "region",
+      "device"
+    ]
+  },
+  "alignment": {
+    "common": [
+      "age",
+      "income",
+      "credit_score",
+      "num_products",
+      "region",
+      "device"
+    ],
+    "reference_only": [],
+    "current_only": [],
+    "dtype_mismatch": []
+  },
+  "columns": [
+    {
+      "column": "age",
+      "column_type": "numerical",
+      "detector": "numerical",
+      "level": "alert",
+      "drifted": true,
+      "p_value": 9.001904798068085e-145,
+      "statistics": {
+        "psi": 0.39306015180861503,
+        "ks_stat": 0.2564,
+        "wasserstein": 6.94126
+      },
+      "n_reference": 5000,
+      "n_current": 5000,
+      "notes": [
+        "KS rejects H0 at alpha=0.05"
+      ]
+    },
+    {
+      "column": "income",
+      "column_type": "numerical",
+      "detector": "numerical",
+      "level": "alert",
+      "drifted": true,
+      "p_value": 8.006338371740463e-33,
+      "statistics": {
+        "psi": 0.2809333629702881,
+        "ks_stat": 0.122,
+        "wasserstein": 11901.793065999995
+      },
+      "n_reference": 5000,
+      "n_current": 5000,
+      "notes": [
+        "KS rejects H0 at alpha=0.05"
+      ]
+    },
+    {
+      "column": "credit_score",
+      "column_type": "numerical",
+      "detector": "numerical",
+      "level": "none",
+      "drifted": false,
+      "p_value": 0.8508219458664311,
+      "statistics": {
+        "psi": 0.002800522677291863,
+        "ks_stat": 0.0122,
+        "wasserstein": 0.9734000000000003
+      },
+      "n_reference": 5000,
+      "n_current": 5000,
+      "notes": []
+    },
+    {
+      "column": "num_products",
+      "column_type": "categorical",
+      "detector": "categorical",
+      "level": "none",
+      "drifted": false,
+      "p_value": 0.6024106453452067,
+      "statistics": {
+        "psi": 0.0007432480035752465,
+        "js_distance": 0.011577053182180566,
+        "n_categories": 4.0,
+        "chi2_stat": 1.8579296645082215
+      },
+      "n_reference": 5000,
+      "n_current": 5000,
+      "notes": []
+    },
+    {
+      "column": "region",
+      "column_type": "categorical",
+      "detector": "categorical",
+      "level": "alert",
+      "drifted": true,
+      "p_value": 9.15129175028256e-134,
+      "statistics": {
+        "psi": 0.2619762640222774,
+        "js_distance": 0.21418941275146924,
+        "n_categories": 4.0,
+        "chi2_stat": 618.6441874916325
+      },
+      "n_reference": 5000,
+      "n_current": 5000,
+      "notes": [
+        "JS distance 0.214 >= js_warn=0.1",
+        "Chi-square rejects H0 at alpha=0.05"
+      ]
+    },
+    {
+      "column": "device",
+      "column_type": "categorical",
+      "detector": "categorical",
+      "level": "alert",
+      "drifted": true,
+      "p_value": 1.7685710127066703e-183,
+      "statistics": {
+        "psi": 1.8333645907602345,
+        "js_distance": 0.2859035771334237,
+        "n_categories": 3.0,
+        "chi2_stat": 841.6058002697017
+      },
+      "n_reference": 5000,
+      "n_current": 5000,
+      "notes": [
+        "JS distance 0.286 >= js_warn=0.1",
+        "Chi-square rejects H0 at alpha=0.05"
+      ]
+    }
+  ]
+}
