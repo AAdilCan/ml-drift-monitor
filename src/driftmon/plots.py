@@ -87,7 +87,10 @@ def render_column(
         fontweight="bold",
         loc="left",
     )
-    ax.legend(frameon=False, fontsize=8)
+    # Only draw a legend when something labelled was actually plotted; the
+    # empty-column placeholder has no artists and would warn otherwise.
+    if ax.get_legend_handles_labels()[1]:
+        ax.legend(frameon=False, fontsize=8)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.tick_params(labelsize=8)
